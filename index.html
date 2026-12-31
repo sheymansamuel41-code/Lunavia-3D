@@ -49,7 +49,7 @@ for(let i=0;i<7;i++){let cloud=sphere(10+i*19,10+(i%3)*2,-7,2.6,white);cloud.sca
 // portal / castle at end
 for(let x=worldLength-8;x<worldLength-1;x+=2.5)cube(x,2.5,0,2,5,3,mat(0x7d5eaa));
 let gate=new THREE.Mesh(new THREE.TorusGeometry(2, .28, 10, 28),gold);gate.position.set(worldLength-7,3,0);scene.add(gate);gate.userData.gate=true;stars.push(gate);
-player.position.set(1,0,0);velY=0;camera.position.set(0,6,13);checkpoint=1;lastX=0;updateHUD()}
+player.position.set(1,0,0);velY=0;camera.position.set(5,6,13);camera.lookAt(6,0.8,0);checkpoint=1;lastX=0;updateHUD()}
 function updateHUD(){document.getElementById('level').textContent='Mundo '+(level+1)+'/5 · '+worlds[level].name;document.getElementById('coins').textContent='✦ '+coins;document.getElementById('lives').textContent='❤ '+lives}
 function start(){document.querySelectorAll('.panel').forEach(p=>p.classList.add('hidden'));document.getElementById('hud').classList.remove('hidden');document.getElementById('touch').classList.remove('hidden');if(!player)player=makePlayer();level=0;coins=0;lives=3;playing=true;buildWorld()}
 document.getElementById('start').onclick=start;document.getElementById('again').onclick=()=>{lives=3;start()};document.getElementById('replay').onclick=()=>{princeMode=true;player=null;start()};
@@ -64,7 +64,7 @@ for(let s of [...stars]){if(Math.abs(player.position.x-s.position.x)<1.1&&Math.a
 for(let e of enemies){e.position.x=e.userData.base+Math.sin(Date.now()*.002+e.userData.base)*2;if(Math.abs(player.position.x-e.position.x)<.8&&player.position.y<1.4){if(velY<-.01){e.position.y=-20;velY=.24}else hurt()}}
 if(player.position.y< -4)hurt();if(player.position.x>checkpoint+22)checkpoint=Math.floor(player.position.x/20)*20;
 if(player.position.x>worldLength-4&&level<4){level++;buildWorld()}
-camera.position.x+=(player.position.x-camera.position.x)*.09;camera.position.y+=(player.position.y+6-camera.position.y)*.07;camera.lookAt(player.position.x+1,2,0);
+camera.position.x+=(player.position.x+4-camera.position.x)*.09;camera.position.y+=(player.position.y+6-camera.position.y)*.07;camera.lookAt(player.position.x+5,0.8,0);
 }
 renderer.render(scene,camera)}
 tick();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
