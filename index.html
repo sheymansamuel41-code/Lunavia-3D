@@ -1,81 +1,72 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Lunavia 3D</title>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lunavia 3D — La aventura real</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#100d2b;color:#fff;font-family:system-ui,Arial;overflow:hidden}canvas{display:block;width:100vw;height:100vh;touch-action:none}#ui{position:fixed;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center}.panel{pointer-events:auto;background:linear-gradient(145deg,#241b55ee,#5a2877ee);border:2px solid #f5c8ff;border-radius:24px;padding:24px;width:min(90vw,430px);text-align:center;box-shadow:0 12px 50px #0009}.panel h1{font-size:clamp(28px,7vw,46px);margin:0 0 8px;color:#ffe1ff;text-shadow:0 3px #8e3a9d}.panel p{color:#f3ddff}.btn{display:block;width:100%;margin:10px 0;padding:13px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff80c8,#a78bfa);color:#28113b;font-weight:900;font-size:17px}.btn.alt{background:#e8d8ff}.hidden{display:none!important}#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;font-weight:800;text-shadow:0 2px 4px #000}#touch{position:fixed;z-index:20;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none}#touch button{position:relative;z-index:21;pointer-events:auto;border:2px solid #fff9;background:#39265dcc;color:white;border-radius:18px;width:68px;height:68px;font-size:25px;font-weight:bold;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#touch .cluster{display:flex;gap:12px}#hint{position:fixed;bottom:92px;width:100%;text-align:center;color:#fff;text-shadow:0 2px 5px #000;pointer-events:none;font-size:13px}
-</style></head><body>
-<div id="ui"><div class="panel" id="home"><h1>👑 LUNAVIA 3D</h1><p>Una aventura mágica entre castillos, jardines y cielos de estrellas.</p><button class="btn" id="start">INICIAR AVENTURA</button><button class="btn alt" id="load">CARGAR PARTIDA</button><button class="btn alt" id="opts">OPCIONES</button><p style="font-size:12px">5 mundos originales · aventura en 3D</p></div>
-<div class="panel hidden" id="options"><h1>Opciones</h1><p>Sonido ambiental</p><button class="btn" id="sound">Sonido: activado</button><p>Controles: flechas / A-D y espacio. En móvil usa los botones.</p><button class="btn alt" id="back">VOLVER</button></div>
-<div class="panel hidden" id="win"><h1>✨ ¡Victoria! ✨</h1><p>Has encontrado al príncipe. En su carta pone:</p><h2>“Lunavia, aún sigues enojada”</h2><button class="btn" id="again">JUGAR OTRA VEZ</button><button class="btn alt" id="menu">MENÚ</button></div>
+*{box-sizing:border-box}body{margin:0;background:#10152b;color:white;font-family:system-ui,Arial;overflow:hidden}canvas{display:block;width:100vw;height:100vh;touch-action:none}
+#ui{position:fixed;inset:0;pointer-events:none}.panel{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,520px);padding:24px;border:2px solid #f6d77b;border-radius:22px;background:linear-gradient(145deg,#241c4d,#101c39);text-align:center;box-shadow:0 12px 45px #0009}.panel h1{color:#ffe49a;margin:0 0 8px}.panel p{line-height:1.45}.hidden{display:none!important}button{border:0;border-radius:14px;padding:13px 20px;margin:6px;background:#f5ce70;color:#33204c;font-weight:800;font-size:16px}#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;font-weight:800;text-shadow:0 2px 4px #000}#hud span{background:#12152cbb;padding:8px 11px;border-radius:12px}#touch{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;pointer-events:auto}.cluster{display:flex;gap:10px}.ctrl{width:62px;height:62px;border-radius:50%;background:#fff9;color:#241c4d;font-size:24px;touch-action:none;box-shadow:0 3px 12px #0006}#hint{position:absolute;bottom:92px;left:0;right:0;text-align:center;font-size:12px;text-shadow:0 2px 5px #000;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="ui">
+ <div id="hud" class="hidden"><span id="level">Mundo 1/5</span><span id="coins">✦ 0</span><span id="lives">❤ 3</span></div>
+ <div id="home" class="panel"><h1>🌙 LUNAVIA 3D</h1><p>La aventura de los cinco reinos</p><p>Corre, salta, rompe bloques mágicos y reúne estrellas para llegar al castillo.</p><button id="start">Comenzar aventura</button><p style="font-size:12px">Usa ◀ ▶ y ▲, o las flechas y espacio del teclado.</p></div>
+ <div id="win" class="panel hidden"><h1>💖 ¡Lo conseguiste!</h1><p id="wintext">Has rescatado al príncipe.</p><p><b>“Lunavia,aún sigues enojada”</b></p><button id="replay">Volver a jugar como príncipe</button></div>
+ <div id="gameover" class="panel hidden"><h1>🌟 Inténtalo otra vez</h1><p>Has perdido tus tres vidas. Puedes volver al último comienzo.</p><button id="again">Reintentar</button></div>
+ <div id="hint">Salta sobre los bloques y recoge las estrellas ✦</div>
+ <div id="touch"><div class="cluster"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><div class="cluster"><button class="ctrl" id="jump">▲</button></div></div>
 </div>
-<div id="hud" class="hidden"><span id="level">Mundo 1</span><span id="stars">✦ 0</span><span id="progress">0%</span></div>
-<div id="hint" class="hidden">Recoge estrellas y llega al portal ✨</div>
-<div id="touch" class="hidden"><div class="cluster"><button id="left">◀</button><button id="right">▶</button></div><div class="cluster"><button id="jump">⬆</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-let scene,camera,renderer,player,velY=0,onGround=true,keys={},level=0,stars=0,goalX=0,world=[],collect=[],soundOn=true,playing=false,clock=new THREE.Clock();
-const $=id=>document.getElementById(id);
-function panel(id){['home','options','win'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
-function init(){
- scene=new THREE.Scene();scene.background=new THREE.Color(0x9b8bea);scene.fog=new THREE.Fog(0x9b8bea,24,65);
- camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);camera.position.set(0,6,11);
- renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xffeaff,0x514078,2));let sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(-5,12,8);sun.castShadow=true;scene.add(sun);
- window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
- makePrincess();animate();
+(()=> {
+if(!window.THREE){document.getElementById('home').innerHTML='<h1>No se pudo cargar</h1><p>Conéctate a internet y abre el juego en Safari.</p>';return;}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc9ef);scene.fog=new THREE.Fog(0x8bc9ef,35,125);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x596080,2));const sun=new THREE.DirectionalLight(0xfff0cf,2.1);sun.position.set(-15,28,20);sun.castShadow=true;scene.add(sun);
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.72});
+const groundM=mat(0x3c9b62),blockM=mat(0xe9a94f),brickM=mat(0x9b624c),gold=mat(0xffd64d),pink=mat(0xe96dbb),blue=mat(0x477edb),dark=mat(0x33244e),white=mat(0xffffff);
+let platforms=[],stars=[],enemies=[],blocks=[],level=0,coins=0,lives=3,playing=false,princeMode=false,checkpoint=0,worldLength=115,player,velY=0,onGround=false,keys={},lastX=0;
+const worlds=[
+ {name:'Pradera de los Sueños',sky:0x8bc9ef,ground:0x3c9b62,accent:0xe9a94f},
+ {name:'Bosque de las Luciérnagas',sky:0x7db9a5,ground:0x347b58,accent:0xd9b75c},
+ {name:'Cuevas de Cristal',sky:0x554d85,ground:0x4c477e,accent:0x79e8ed},
+ {name:'Montañas de Nubes',sky:0x9abce8,ground:0x7899ba,accent:0xf2f2ff},
+ {name:'Castillo de la Luna',sky:0x292c5c,ground:0x4d386d,accent:0xf2c66d}
+];
+function cube(x,y,z,sx,sy,sz,m,arr=platforms){let o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);arr.push({mesh:o,x,y,z,sx,sy,sz});return o}
+function sphere(x,y,z,r,m){let o=new THREE.Mesh(new THREE.SphereGeometry(r,14,12),m);o.position.set(x,y,z);scene.add(o);return o}
+function makePlayer(){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.CylinderGeometry(.34,.42,.9,12),princeMode?blue:pink);body.position.y=.9;g.add(body);let head=sphere(0,1.65,0,.39,mat(0xffd1ad));g.add(head);let hair=sphere(0,1.83,-.08,.4,mat(princeMode?0x573b29:0x6a3d70));hair.scale.set(1,.65,1);g.add(hair);let crown=new THREE.Mesh(new THREE.ConeGeometry(.38,.42,5),gold);crown.position.y=2.1;g.add(crown);let legs=[];for(let s of [-1,1]){let l=new THREE.Mesh(new THREE.BoxGeometry(.2,.52,.24),dark);l.position.set(s*.18,.28,0);g.add(l);legs.push(l)}g.position.set(1,0,0);scene.add(g);return g}
+function clearWorld(){for(let o of [...platforms.map(p=>p.mesh),...stars,...enemies,...blocks])scene.remove(o);platforms=[];stars=[];enemies=[];blocks=[]}
+function buildWorld(){clearWorld();let w=worlds[level];scene.background.setHex(w.sky);scene.fog.color.setHex(w.sky);groundM.color.setHex(w.ground);blockM.color.setHex(w.accent);worldLength=145+level*12;
+cube(worldLength/2-2,-.7,0,worldLength,1.2,12,groundM);
+for(let x=8;x<worldLength-7;x+=7+Math.random()*4){let h=1.5+Math.random()*2.5;cube(x,h/2-0.1,0,3,h,2,blockM);if(Math.random()>.3){let s=sphere(x,h+1.1,0,.38,gold);stars.push(s)}}
+for(let x=14;x<worldLength-15;x+=17){let y=2.6+Math.random()*1.5;cube(x,y,0,3,1,2,blockM);let s=sphere(x,y+1,0,.34,gold);stars.push(s);let e=sphere(x+5,.35,0,.48,mat(0x6b3b83));e.userData={base:x+5,dir:1};enemies.push(e)}
+for(let x=11;x<worldLength-10;x+=24){let b=cube(x,4.1,0,2,1.4,2,brickM,blocks);b.userData={used:false}}
+for(let x=25;x<worldLength-10;x+=31){for(let j=0;j<3;j++)cube(x+j*2,2+j*.8,0,1.8,.65,2,mat(0x9b8acb))}
+for(let i=0;i<7;i++){let cloud=sphere(10+i*19,10+(i%3)*2,-7,2.6,white);cloud.scale.set(1.6,.5,.7)}
+// portal / castle at end
+for(let x=worldLength-8;x<worldLength-1;x+=2.5)cube(x,2.5,0,2,5,3,mat(0x7d5eaa));
+let gate=new THREE.Mesh(new THREE.TorusGeometry(2, .28, 10, 28),gold);gate.position.set(worldLength-7,3,0);scene.add(gate);gate.userData.gate=true;stars.push(gate);
+player.position.set(1,0,0);velY=0;camera.position.set(0,6,13);checkpoint=1;lastX=0;updateHUD()}
+function updateHUD(){document.getElementById('level').textContent='Mundo '+(level+1)+'/5 · '+worlds[level].name;document.getElementById('coins').textContent='✦ '+coins;document.getElementById('lives').textContent='❤ '+lives}
+function start(){document.querySelectorAll('.panel').forEach(p=>p.classList.add('hidden'));document.getElementById('hud').classList.remove('hidden');document.getElementById('touch').classList.remove('hidden');if(!player)player=makePlayer();level=0;coins=0;lives=3;playing=true;buildWorld()}
+document.getElementById('start').onclick=start;document.getElementById('again').onclick=()=>{lives=3;start()};document.getElementById('replay').onclick=()=>{princeMode=true;player=null;start()};
+function press(id,k){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,e=>{e.preventDefault();keys[k]=false}))}
+press('left','left');press('right','right');press('jump','jump');
+addEventListener('keydown',e=>{if(['ArrowLeft','a'].includes(e.key))keys.left=true;if(['ArrowRight','d'].includes(e.key))keys.right=true;if([' ','ArrowUp','w'].includes(e.key))keys.jump=true});addEventListener('keyup',e=>{if(['ArrowLeft','a'].includes(e.key))keys.left=false;if(['ArrowRight','d'].includes(e.key))keys.right=false;if([' ','ArrowUp','w'].includes(e.key))keys.jump=false});
+function hurt(){lives--;updateHUD();if(lives<=0){playing=false;document.getElementById('gameover').classList.remove('hidden')}else{player.position.set(Math.max(1,checkpoint-2),0,0);velY=0}}
+function tick(){requestAnimationFrame(tick);if(playing&&player){let speed=keys.right?0.17:keys.left?-.17:0;player.position.x+=speed;if(keys.jump&&onGround){velY=princeMode?.34:.31;onGround=false}velY-=.018;player.position.y+=velY;onGround=false;
+for(let p of platforms){let a=p.mesh;if(player.position.x>p.x-p.sx/2-.35&&player.position.x<p.x+p.sx/2+.35&&Math.abs(player.position.z-p.z)<p.sz/2+0.4){let top=p.y+p.sy/2;if(velY<=0&&player.position.y>=top-.25&&player.position.y<=top+.25){player.position.y=top;velY=0;onGround=true}}}
+for(let b of blocks){if(!b.userData.used&&Math.abs(player.position.x-b.position.x)<1.1&&player.position.y>3.1&&player.position.y<5.4){b.userData.used=true;b.material=gold;let s=sphere(b.position.x,5.3,0,.35,gold);stars.push(s)}}
+for(let s of [...stars]){if(Math.abs(player.position.x-s.position.x)<1.1&&Math.abs(player.position.y+1-s.position.y)<1.5){scene.remove(s);stars.splice(stars.indexOf(s),1);coins++;updateHUD();if(s.userData.gate&&level===4){playing=false;document.getElementById('hud').classList.add('hidden');document.getElementById('win').classList.remove('hidden');document.getElementById('wintext').textContent='Has recorrido los cinco reinos y rescatado al príncipe. ¡El príncipe ya está desbloqueado!'}}}
+for(let e of enemies){e.position.x=e.userData.base+Math.sin(Date.now()*.002+e.userData.base)*2;if(Math.abs(player.position.x-e.position.x)<.8&&player.position.y<1.4){if(velY<-.01){e.position.y=-20;velY=.24}else hurt()}}
+if(player.position.y< -4)hurt();if(player.position.x>checkpoint+22)checkpoint=Math.floor(player.position.x/20)*20;
+if(player.position.x>worldLength-4&&level<4){level++;buildWorld()}
+camera.position.x+=(player.position.x-camera.position.x)*.09;camera.position.y+=(player.position.y+6-camera.position.y)*.07;camera.lookAt(player.position.x+1,2,0);
 }
-function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:.7})}
-function box(x,y,z,sx,sy,sz,c){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
-function makePrincess(){
- player=new THREE.Group();
- let dress=new THREE.Mesh(new THREE.ConeGeometry(.65,1.45,8),mat(0xe85aa9));dress.position.y=.9;player.add(dress);
- let body=new THREE.Mesh(new THREE.CylinderGeometry(.24,.32,.55,12),mat(0xffd5e7));body.position.y=1.75;player.add(body);
- let head=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),mat(0xffd3b5));head.position.y=2.25;player.add(head);
- let hair=new THREE.Mesh(new THREE.SphereGeometry(.4,16,12),mat(0x6a2a3d));hair.scale.set(1,1.1,.7);hair.position.set(0,2.43,-.12);player.add(hair);
- let crown=new THREE.Mesh(new THREE.ConeGeometry(.28,.35,5),mat(0xffd447));crown.position.set(0,2.68,.02);player.add(crown);
- let eyeMat=mat(0x34213c);[-.13,.13].forEach(x=>{let e=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),eyeMat);e.position.set(x,2.27,.34);player.add(e)});
- player.position.set(0,0,0);scene.add(player);
-}
-function clearWorld(){world.forEach(o=>scene.remove(o));collect.forEach(o=>scene.remove(o));world=[];collect=[]}
-function startLevel(n){
- clearWorld();level=n;localStorage.setItem('lunavia-level',String(n));stars=0;let themes=[[0x6ac9a0,0xffd5f1],[0x9b8bea,0xd7c4ff],[0x5c9bd8,0xb7ecff],[0xe9a45b,0xffe2a8],[0x473b85,0xf3d4ff]],t=themes[n];
- scene.background=new THREE.Color(t[0]);scene.fog.color.setHex(t[0]);
- box(10,-.6,0,goalX=28+n*3,1.2,5,0x6b4c91);
- // floating platforms
- for(let x=6;x<goalX-2;x+=5.5){let y=(Math.floor(x)%2)*.7+1;box(x,y,0,3.2,.45,3,t[1]);}
- // decorative towers
- for(let x=9;x<goalX;x+=12){let tower=box(x,2.1,-3,1.1,4.2,1.1,0xffd1f0);let roof=new THREE.Mesh(new THREE.ConeGeometry(.9,1.2,4),mat(0x8c4eb5));roof.position.set(x,4.8,-3);scene.add(roof);world.push(roof)}
- for(let x=4;x<goalX-2;x+=3.4){let s=new THREE.Mesh(new THREE.OctahedronGeometry(.28),new THREE.MeshStandardMaterial({color:0xfff36a,emissive:0x6b5100}));s.position.set(x,1.3+(x%2)*.65,0);scene.add(s);collect.push(s)}
- let gate=box(goalX-1,1.5,0,.7,3,2,0xffb8e4);gate.material.emissive=new THREE.Color(0x7d2c8a);world.push(gate);
- player.position.set(0,0,0);velY=0;
- $('level').textContent='Mundo '+(n+1)+' / 5';$('stars').textContent='✦ 0';$('progress').textContent='0%';
-}
-function begin(){panel('home');$('hud').classList.remove('hidden');$('touch').classList.remove('hidden');$('hint').classList.remove('hidden');playing=true;startLevel(0)}
-function jump(){if(playing&&onGround){velY=8.5;onGround=false}}
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.035);
- if(playing){let dir=(keys.right?1:0)-(keys.left?1:0);player.position.x+=dir*dt*7;player.position.x=Math.max(0,Math.min(goalX,player.position.x));velY-=20*dt;player.position.y+=velY*dt;if(player.position.y<=0){player.position.y=0;velY=0;onGround=true}
- collect.forEach((s,i)=>{if(s.visible&&s.position.distanceTo(new THREE.Vector3(player.position.x,player.position.y+1,0))<1){s.visible=false;stars++;$('stars').textContent='✦ '+stars}});
- $('progress').textContent=Math.floor(player.position.x/goalX*100)+'%';
- if(player.position.x>goalX-2){if(level<4)startLevel(level+1);else{playing=false;$('hud').classList.add('hidden');$('touch').classList.add('hidden');$('hint').classList.add('hidden');panel('win')}}
- }
- camera.position.x+=(player.position.x+4-camera.position.x)*.06;camera.position.y+=(player.position.y+5-camera.position.y)*.05;camera.lookAt(player.position.x+2,1,0);renderer.render(scene,camera);
-}
-$('start').onclick=begin;$('load').onclick=()=>{let n=+(localStorage.getItem('lunavia-level')||0);begin();startLevel(Math.min(4,n))};$('opts').onclick=()=>panel('options');$('back').onclick=()=>panel('home');$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent='Sonido: '+(soundOn?'activado':'desactivado')};$('again').onclick=()=>begin();$('menu').onclick=()=>{playing=false;$('hud').classList.add('hidden');$('touch').classList.add('hidden');$('hint').classList.add('hidden');panel('home')};
-function bind(id,k){
- const b=$(id);
- const down=e=>{e.preventDefault();keys[k]=true;if(k==='jump')jump();if(b.setPointerCapture&&e.pointerId!==undefined){try{b.setPointerCapture(e.pointerId)}catch(_){}}};
- const up=e=>{e.preventDefault();keys[k]=false};
- b.addEventListener('pointerdown',down);
- b.addEventListener('pointerup',up);
- b.addEventListener('pointercancel',up);
- b.addEventListener('lostpointercapture',up);
- // Fallbacks for mobile browsers or embedded previews with incomplete Pointer Events.
- b.addEventListener('touchstart',down,{passive:false});
- b.addEventListener('touchend',up,{passive:false});
- b.addEventListener('touchcancel',up,{passive:false});
- b.addEventListener('mousedown',down);
- window.addEventListener('mouseup',up);
-}
-bind('left','left');bind('right','right');bind('jump','jump');
-window.addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key)){e.preventDefault();keys.left=true}if(['ArrowRight','d','D'].includes(e.key)){e.preventDefault();keys.right=true}if([' ','ArrowUp','w','W'].includes(e.key)){e.preventDefault();jump()}});window.addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=false;if(['ArrowRight','d','D'].includes(e.key))keys.right=false});
-init();
+renderer.render(scene,camera)}
+tick();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
 </script></body></html>
